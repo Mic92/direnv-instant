@@ -183,7 +183,10 @@ fn spawn_rex(bin: &str, ctx: &DaemonContext) -> io::Result<()> {
 
     // `rex api call -s BLOCK` fills session_id from the session holding BLOCK
     let args = JsonValue::from(HashMap::from([
-        ("before_block_id".to_string(), JsonValue::from(block.clone())),
+        (
+            "before_block_id".to_string(),
+            JsonValue::from(block.clone()),
+        ),
         ("after_block_id".to_string(), JsonValue::from(watcher)),
         (
             "direction".to_string(),
