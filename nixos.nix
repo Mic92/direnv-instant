@@ -96,7 +96,7 @@ in
       finalPackage =
         pkgs.runCommand "direnv-instant-wrapped"
           {
-            nativeBuildInputs = [ pkgs.makeWrapper ];
+            nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
             inherit (cfg.package) meta;
           }
           ''
