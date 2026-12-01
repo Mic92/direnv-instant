@@ -181,12 +181,12 @@ fn spawn_rex(bin: &str, ctx: &DaemonContext) -> io::Result<()> {
     let watcher = parse_rex_block_id(&String::from_utf8_lossy(&output.stdout))
         .ok_or_else(|| Error::other("rex split: no block id in output"))?;
 
-    // Only the resize needs the session, so read it after the split, which
-    // works without it and still gives a pane when it is missing.
-    let session = env::var("REX_SESSION").map_err(|e| Error::other(e.to_string()))?;
+    // `rex api call -s BLOCK` fills session_id from the session holding BLOCK
     let args = JsonValue::from(HashMap::from([
-        ("session_id".to_string(), JsonValue::from(session)),
-        ("before_block_id".to_string(), JsonValue::from(block)),
+        (
+            "before_block_id".to_string(),
+            JsonValue::from(block.clone()),
+        ),
         ("after_block_id".to_string(), JsonValue::from(watcher)),
         (
             "direction".to_string(),
@@ -197,7 +197,7 @@ fn spawn_rex(bin: &str, ctx: &DaemonContext) -> io::Result<()> {
     .stringify()
     .map_err(|e| Error::other(e.to_string()))?;
     let output = rex_command()
-        .args(["api", "call", "session.resize_pane", &args])
+        .args(["api", "call", "-s", &block, "session.resize_pane", &args])
         .output()?;
     if !output.status.success() {
         return Err(Error::other(format!(
