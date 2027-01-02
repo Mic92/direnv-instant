@@ -23,6 +23,7 @@ pub enum Multiplexer {
     Wezterm,
     Kitty,
     Herdr,
+    HerdrCore,
     Rex,
 }
 
@@ -52,6 +53,10 @@ impl Multiplexer {
             return Some(Self::Rex);
         }
 
+        if env::var("HC_TERMINAL_ID").is_ok() {
+            return Some(Self::HerdrCore);
+        }
+
         None
     }
 
@@ -67,6 +72,11 @@ impl Multiplexer {
         match self {
             Multiplexer::Herdr => return spawn_herdr(&bin, ctx),
             Multiplexer::Rex => return spawn_rex(&bin, ctx),
+            Multiplexer::HerdrCore => {
+                command = Command::new("hc");
+                // Without --no-notify, hc types an exit note into the shell
+                command.args(["run", "--bg", "--rm", "--no-notify", "--"]);
+            }
             Multiplexer::Tmux => {
                 command = Command::new("tmux");
                 command.args(["split-window", "-d", "-l", PANE_HEIGHT]);
